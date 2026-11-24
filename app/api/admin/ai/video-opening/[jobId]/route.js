@@ -1,0 +1,4 @@
+import {requireAdmin} from '@/lib/auth/session';import {assertSameOrigin} from '@/lib/security/same-origin';import {apiError} from '@/lib/errors';import {getVideoJob,videoJobResult,advanceVideoJob} from '@/lib/ai/video-opening-server';
+export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=300;
+export async function GET(request,{params}){try{const admin=await requireAdmin(),{jobId}=await params;return Response.json(videoJobResult((await getVideoJob(jobId,admin.uid)).job),{headers:{'Cache-Control':'no-store'}})}catch(error){return apiError(error)}}
+export async function POST(request,{params}){try{assertSameOrigin(request);const admin=await requireAdmin(),{jobId}=await params;return Response.json(await advanceVideoJob(jobId,admin.uid),{headers:{'Cache-Control':'no-store'}})}catch(error){return apiError(error)}}

@@ -1,0 +1,3 @@
+import {requireAdmin} from '@/lib/auth/session';import {assertSameOrigin} from '@/lib/security/same-origin';import {apiError,ValidationError} from '@/lib/errors';import {createVideoJob} from '@/lib/ai/video-opening-server';
+export const runtime='nodejs';export const dynamic='force-dynamic';
+export async function POST(request){try{assertSameOrigin(request);const admin=await requireAdmin();const raw=await request.text();if(raw.length>12000)throw new ValidationError('El estilo es demasiado largo.');return Response.json(await createVideoJob(JSON.parse(raw),admin.uid),{headers:{'Cache-Control':'no-store'}})}catch(error){return apiError(error)}}

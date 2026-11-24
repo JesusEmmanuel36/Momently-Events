@@ -1,6 +1,6 @@
 # Conexión de video del sobre
 
-Esta fase prepara fal.ai, sin generar videos ni cambiar invitaciones.
+Conexión con fal.ai y apertura opcional de video del creador V2. Las invitaciones conservan la apertura clásica de forma predeterminada.
 
 1. Crear una cuenta en https://fal.ai y abrir https://fal.ai/dashboard/keys.
 2. Crear una clave con permisos API. Copiarla completa; no compartirla en chats ni prompts.
@@ -9,8 +9,30 @@ Esta fase prepara fal.ai, sin generar videos ni cambiar invitaciones.
 5. Desplegar los cambios y variables. Abrir `/admin/crear-con-ia-v2` → «Video del sobre · Configurar fal.ai» → «Probar conexión sin generar video».
 6. La prueba solo consulta precios con autenticación. No comprueba saldo ni genera archivos. Revisar saldo prepago en el dashboard de fal antes de futuras generaciones.
 
-Modelo previsto: `fal-ai/kling-video/v2.5-turbo/pro/image-to-video`, clip de 5 segundos. La generación, cola persistente, almacenamiento en Cloudinary y reproductor cerrado → video → abierto son la siguiente fase, todavía no se implementan aquí.
+Modelo: `fal-ai/kling-video/v2.5-turbo/pro/image-to-video`, clip de 5 segundos. Se generan dos imágenes verticales opacas a 1080×1920 (sobre cerrado y hoja final), luego un clip de cinco segundos con inicio y fin de referencia. Los nombres, fecha y tipo de evento se dibujan con código sobre la hoja, sin incluirlos en el video.
 
 Endpoints privados: GET `/api/admin/ai/video-connection` informa presencia de configuración; POST prueba autenticación mediante GET a `https://api.fal.ai/v1/models/pricing`. Requieren administrador y el POST verifica mismo origen. No se devuelven credenciales, respuestas internas del proveedor ni datos de la cuenta. No hay reintentos automáticos ni solicitudes de inferencia.
 
 Documentación: https://fal.ai/docs/documentation/setting-up/authentication y https://fal.ai/docs/documentation/model-apis/pricing
+
+
+## Uso del V2
+
+1. Introducir datos y colores normalmente. Activar «Apertura de video a pantalla completa» antes de Crear invitación completa.
+2. El flujo interpreta el encargo y usa `artworkPrompt` para generar los fotogramas. En modo video omite la generación de portada/sobres clásicos; conserva la galería y las demás secciones.
+3. El trabajo se guarda antes de generar, y se recupera con el mismo UUID. Las llamadas de POST ejecutan una etapa cada vez. No se vuelve a enviar un trabajo de fal ya confirmado.
+4. Alternativamente, usar «Generar apertura de video» después de preparar el diseño. Puede describirse un estilo específico y cambiar el color de los textos de la hoja. Guardar borrador o cambios publicados al terminar.
+5. Vista previa y página publicada muestran el sobre cerrado, reproducen el video silenciado al tocar, y mantienen la hoja como imagen fija con textos. La música existente comienza por interacción. Al acabar se habilitan el resto de la invitación y las funciones nativas.
+6. Hay botón para saltar, respaldo con hoja ante error de reproducción y respeto de movimiento reducido. El modo clásico y sus imágenes quedan disponibles; desactivar el toggle no borra recursos. Para cambiar visualmente una portada existente al modo video, Modificar invitación con IA marca su sección de portada para reemplazarla por la hoja sin duplicarla.
+
+## API y recuperación
+
+- POST `/api/admin/ai/video-opening`: crear/reutilizar un trabajo `{id:UUID, style}`. Consulta precio autenticado antes de crear. No genera todavía.
+- GET `/api/admin/ai/video-opening/{id}`: estado y recursos de un trabajo de la misma cuenta de administrador.
+- POST en la misma ruta: ejecutar closed → sheet → submit → poll → store, con lease transaccional. Pasos de generación inciertos NO se repiten; se marcan `uncertain`. Consultar fal/OpenAI antes de empezar otra apertura. Fallos de consulta o almacenamiento permiten continuar sin regenerar.
+- No hay cron para esta función: cerrar el editor pausa la orquestación entre etapas; un video ya enviado sigue en fal. Al volver, continuar con el mismo trabajo; también puede recuperarse por UUID en el panel. No borrar el ID mientras el proveedor procesa.
+- Colección privada `aiVideoOpeningJobs`, bloqueada por las reglas fallback de Firestore. Credenciales solo servidor. Únicamente Cloudinary URLs entran al documento publicado; no enlaces temporales de fal. El resultado se copia sin audio como MP4/H.264 a Cloudinary.
+- Envío ambiguo: no reenvío automático ni botón de reintento ciego. Empezar otra apertura requiere acción explícita y aviso de costos. No hay garantías de calidad o reproducción en todos los dispositivos sin prueba real.
+- Costo: dos imágenes según modelo OpenAI + video según la tarifa consultada de fal + almacenamiento y ancho de banda de Cloudinary. El contador de sesión muestra generaciones de apertura completadas; revisar proveedores para consumos fallidos/inciertos. Cambiar textos o apagar el toggle no genera otro video.
+
+Documentación del modelo: https://fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video/llms.txt
