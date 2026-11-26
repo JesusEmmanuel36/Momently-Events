@@ -36,3 +36,11 @@ Documentación: https://fal.ai/docs/documentation/setting-up/authentication y ht
 - Costo: dos imágenes según modelo OpenAI + video según la tarifa consultada de fal + almacenamiento y ancho de banda de Cloudinary. El contador de sesión muestra generaciones de apertura completadas; revisar proveedores para consumos fallidos/inciertos. Cambiar textos o apagar el toggle no genera otro video.
 
 Documentación del modelo: https://fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video/llms.txt
+
+## Apertura clásica: encabezado y hoja por prompt
+
+V1, V2 y vista previa del trabajador conservan «Una invitación para ti», el tipo de celebración y la hoja originales por defecto. Solo un pedido explícito sobre esos elementos permite cambiarlos. Se guardan en `cover.envelopeIntro` y `cover.envelopeLetter.content`; no hay toggles ni HTML arbitrario.
+
+Ejemplos: «Arriba del sobre cambia Una invitación para ti por Te esperamos con cariño, en Allura y más pequeño». «En la hoja del sobre reemplaza el contenido por iniciales grandes, nombres y fecha; quita el tipo de evento y el pie». «Restaura el contenido original de la hoja del sobre».
+
+El contenido custom sustituye todas las líneas originales. Los placeholders INITIALS/NAMES/DATE/OCCASION se resuelven con los datos actuales para no copiar los nombres de la referencia. Las letras se renderizan como texto escapado con colores, tipografías y escalas limitadas. No modifica posiciones del sobre ni animación. La hoja de la apertura en video conserva su propio componente; estos campos corresponden a la apertura clásica mostrada en la referencia.
