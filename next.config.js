@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  serverExternalPackages: ['@sparticuz/chromium', 'playwright-core'],
+  outputFileTracingIncludes: {'/api/admin/ai/screenshot': ['./node_modules/@sparticuz/chromium/bin/**/*','./public/fonts/*.ttf','./public/ai/invitation-runtime.js']},
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
