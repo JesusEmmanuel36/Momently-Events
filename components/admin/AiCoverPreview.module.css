@@ -13,3 +13,5 @@
 .videoMode{overflow-y:auto}.videoMode:not(.public) .hero{height:844px}.videoMode.desktop .hero{height:820px}
 
 .intro .header h2{font-family:var(--intro-title-font,Cormorant,var(--font-serif),Georgia,serif);font-size:calc(clamp(1.8rem,6cqw,3rem) * var(--intro-title-scale,1));color:var(--intro-title-color,inherit);overflow-wrap:anywhere}.header>span{font-family:var(--intro-subtitle-font,Manrope,Arial,sans-serif);font-size:calc(.65rem * var(--intro-subtitle-scale,1));color:var(--intro-subtitle-color,inherit);overflow-wrap:anywhere}.letter [data-letter-role] span{font:inherit;color:inherit;margin:0;white-space:pre-wrap}
+
+@font-face{font-family:ChellaType;src:url('/fonts/chellatype.ttf') format('truetype');font-display:swap}

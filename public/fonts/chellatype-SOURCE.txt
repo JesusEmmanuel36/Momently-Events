@@ -1,0 +1,14 @@
+ChellaType Regular — Jimmy Lesondak (also listed as J R L J R)
+Downloaded 2026-12-02 from:
+https://static.wfonts.com/data/2014/09/18/chellatype/ChellaType-Regular.ttf
+Catalogue: https://www.wfonts.com/font/chellatype
+Reference requested by user: https://famfonts.com/coachella/
+Note: Famous Fonts' download link pointed to a different font (CHE-DUST.TTF); that file was not installed.
+
+The font's name table identifies ChellaType / ChellaType-Regular.
+No author license text or license URL is embedded in this file; copyright entry is "n".
+Font Meme lists it as Free / free for commercial use:
+https://fontmeme.com/fonts/chellatype-font/
+Other catalogues give conflicting personal-use labels. These third-party descriptions are not an author's license. Commercial web redistribution permissions have not been independently verified.
+Keep this source note with the original font. The font was not modified.
+The font has a limited character set; accents and unsupported glyphs use the normal fallback font. Never strip accents from names to imitate the typeface.
