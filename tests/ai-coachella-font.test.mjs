@@ -21,3 +21,19 @@ test('normal documents do not load optional font; requested documents and captur
  assert.equal(screenshotRequestAllowed('https://momentlyevents.vercel.app/fonts/chellatype.ttf','font'),true);
  const bytes=await readFile(new URL('../public/fonts/chellatype.ttf',import.meta.url));assert.equal(bytes.readUInt32BE(0),0x00010000);assert.ok(bytes.length>10000);
 });
+
+test('QR, RSVP and passes accept Coachella only on request and preserve saved styles',async()=>{
+ const {featureAppearanceSchema,featureAppearanceJsonSchema,featureVariables,defaultFeatureStyle}=await import('../lib/ai/feature-appearance.js');
+ const appearance=Object.fromEntries(['photos','rsvp','passes'].map(key=>[key,{...defaultFeatureStyle,headingFont:'coachella',bodyFont:'coachella'}]));
+ assert.equal(featureAppearanceSchema.safeParse(appearance).success,true);
+ assert.ok(featureAppearanceJsonSchema.properties.photos.properties.headingFont.enum.includes('coachella'));
+ for(const key of Object.keys(appearance))assert.match(featureVariables(appearance,key)['--af-heading-font'],/ChellaType/);
+ const proposal={...cover,featureAppearance:appearance};
+ assert.equal(usesCoachella(proposal),true);
+ const clean=enforceCustomFontOptIn(proposal,cover,'Cambia la fecha');
+ assert.equal(clean.featureAppearance.photos.headingFont,'serif');assert.equal(clean.featureAppearance.photos.bodyFont,'sans');
+ assert.equal(enforceCustomFontOptIn(proposal,cover,'Usa fuente Coachella en el QR'),proposal);
+ assert.equal(enforceCustomFontOptIn(proposal,proposal,'Cambia la fecha'),proposal);
+ assert.ok(coverDocument(proposal,'','https://example.com').includes('/fonts/chellatype.ttf'));
+ assert.equal(defaultFeatureStyle.headingFont,'serif');
+});
