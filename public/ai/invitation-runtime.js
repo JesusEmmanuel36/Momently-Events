@@ -1,6 +1,35 @@
 /* Trusted Momently preview runtime. Generated code never executes JavaScript. */
 (()=>{'use strict';
  const live=document.body.dataset.momentlyLive==='true';
+ // Only the trusted runtime wires dialogs; generated designs contain declarative HTML.
+ let activePopup=null,popupTrigger=null;
+ function positionPopup(top=0,height=window.innerHeight){
+  if(!activePopup)return;
+  activePopup.style.setProperty('--momently-popup-top',Math.max(0,top)+height/2+'px');
+  activePopup.style.setProperty('--momently-popup-height',Math.max(180,height-32)+'px');
+ }
+ window.addEventListener('message',event=>{
+  if(event.source!==parent||event.data?.type!=='momently:popup-viewport')return;
+  const {top,height}=event.data;
+  if(Number.isFinite(top)&&Number.isFinite(height)&&top>=0&&top<=100000&&height>=180&&height<=3000)positionPopup(top,height);
+ });
+ document.querySelectorAll('dialog[data-popup]').forEach(dialog=>{
+  dialog.removeAttribute('open');dialog.classList.add('momently-popup');
+  if(!dialog.querySelector('[data-popup-close]')){const close=document.createElement('button');close.type='button';close.dataset.popupClose='';close.textContent='Cerrar';dialog.prepend(close)}
+  dialog.addEventListener('close',()=>{if(activePopup===dialog){activePopup=null;if(live)parent.postMessage({type:'momently:popup-closed'},'*');popupTrigger?.focus({preventScroll:true});popupTrigger=null}});
+ });
+ document.addEventListener('click',event=>{
+  const opener=event.target.closest('button[data-popup-open]');
+  if(opener){
+   const id=opener.dataset.popupOpen;if(!/^[a-zA-Z][\w-]{0,99}$/.test(id||''))return;
+   const dialog=document.getElementById(id);if(!dialog?.matches('dialog[data-popup]')||typeof dialog.showModal!=='function')return;
+   event.preventDefault();activePopup?.close();popupTrigger=opener;activePopup=dialog;
+   positionPopup(live?Math.max(0,opener.getBoundingClientRect().top-150):0,live?844:window.innerHeight);
+   dialog.showModal();if(live)parent.postMessage({type:'momently:popup-viewport-request'},'*');return;
+  }
+  const closer=event.target.closest('button[data-popup-close]');if(closer?.closest('dialog[data-popup]')===activePopup){event.preventDefault();activePopup?.close()}
+ });
+
  // Optimized delivery can fail on accounts with strict transformations: retry the stored original once.
  document.addEventListener('error',event=>{const img=event.target;if(img.tagName==='IMG'&&img.dataset.mediaOriginal){const original=img.dataset.mediaOriginal;delete img.dataset.mediaOriginal;img.removeAttribute('srcset');img.src=original}},true);
  document.querySelectorAll('img[data-media-original]').forEach(img=>{if(img.complete&&img.naturalWidth===0)img.dispatchEvent(new Event('error'))});
