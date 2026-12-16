@@ -10,7 +10,7 @@ export const arielGabriela = {
     "partner1": "Ariel",
     "partner2": "Gabriela"
   },
-  "date": "2026-12-19T13:00:00-07:00",
+  "date": "2026-12-19T16:30:00-07:00",
   "timezone": "America/Hermosillo",
   "dateDisplay": "Sábado · 19 de diciembre de 2026",
   "dateStamp": "19 · 12 · 2026",
@@ -26,10 +26,10 @@ export const arielGabriela = {
   },
   "ceremony": {
     "enabled": true,
-    "name": "San Pío de Pietrelcina",
-    "time": "1:00 p. m.",
+    "name": "Santa María Virgen",
+    "time": "7:00 p. m.",
     "address": "Hermosillo, Sonora.",
-    "mapsUrl": "https://share.google/BlNlbOCn1Rjs8JHbz"
+    "mapsUrl": "https://share.google/qEY4sCiHYJON5MT98"
   },
   "reception": {
     "enabled": true,
@@ -185,13 +185,13 @@ export const arielGabriela = {
   },
   "itinerary": [
     {
-      "time": "1:00 p. m.",
-      "title": "Ceremonia religiosa",
+      "time": "4:30 p. m.",
+      "title": "Ceremonia civil",
       "icon": "heart"
     },
     {
-      "time": "4:30 p. m.",
-      "title": "Ceremonia civil",
+      "time": "7:00 p. m.",
+      "title": "Ceremonia religiosa",
       "icon": "heart"
     },
     {

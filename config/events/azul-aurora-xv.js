@@ -21,7 +21,7 @@ export const azulAuroraXv = {
   },
   closingImage: `${images}/image.png`,
   ceremony: { enabled: true, name: "Capilla del Rosario", time: "5:00 p. m.", address: "C. Benito Juárez 4-A, San Francisco Totimehuacan, 72960 Heroica Puebla de Zaragoza, Pue.", note: "A un lado de la presidencia auxiliar de San Francisco Totimehuacan.", mapsUrl: "https://maps.app.goo.gl/CtFVnAnGfbZUK3o38?g_st=ac", image: `${images}/floral.png` },
-  reception: { enabled: true, name: "Misión de San Francisco", time: "7:30 p. m.", address: "Blvd. Capitán Carlos Camacho Espíritu 1426, San Francisco Totimehuacan, 72595 Heroica Puebla de Zaragoza, Pue.", mapsUrl: "https://www.google.com/maps/search/?api=1&query=Blvd.%20Capit%C3%A1n%20Carlos%20Camacho%20Esp%C3%ADritu%201426%2C%20San%20Francisco%20Totimehuacan%2C%2072595%20Heroica%20Puebla%20de%20Zaragoza%2C%20Pue.", image: `${images}/floral.png` },
+  reception: { enabled: true, name: "Misión de San Francisco", time: "6:30 p. m.", address: "Blvd. Capitán Carlos Camacho Espíritu 1426, San Francisco Totimehuacan, 72595 Heroica Puebla de Zaragoza, Pue.", mapsUrl: "https://www.google.com/maps/search/?api=1&query=Blvd.%20Capit%C3%A1n%20Carlos%20Camacho%20Esp%C3%ADritu%201426%2C%20San%20Francisco%20Totimehuacan%2C%2072595%20Heroica%20Puebla%20de%20Zaragoza%2C%20Pue.", image: `${images}/floral.png` },
   family: { groups: [
     { title: "Mis papás", names: ["Eric Contreras Pérez", "Cynthia Serrano Mejía"] },
     { title: "Mi madrina", names: ["Lizette Contreras Pérez"] },
