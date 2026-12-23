@@ -1,4 +1,6 @@
 "use client";
+import {PassSeatFields} from "./PassSeatFields";
+import {passSeatLabel} from "@/lib/event-passes/seat-breakdown";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import styles from "./PersonalizedPassManager.module.css";
@@ -7,6 +9,7 @@ export function PersonalizedPassManager({ eventId, initialGuests, slug = "alejan
   const router = useRouter();
   const [guests, setGuests] = useState(initialGuests);
   const [editing, setEditing] = useState(null);
+  const [formRevision,setFormRevision]=useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -18,21 +21,21 @@ export function PersonalizedPassManager({ eventId, initialGuests, slug = "alejan
     event.preventDefault(); if (busy) return;
     const formElement = event.currentTarget;
     const values = new FormData(formElement);
-    const data = Object.fromEntries(values); data.allowedSeats = Number(data.allowedSeats);
+    const data = Object.fromEntries(values); data.allowedSeats = Number(data.allowedSeats);data.seatBreakdown=values.has("splitSeats")?{adults:Number(values.get("adultSeats")),children:Number(values.get("childSeats"))}:null;delete data.splitSeats;delete data.adultSeats;delete data.childSeats;
     setBusy(true); setError(""); setNotice("");
     try {
       const response = await fetch(editing ? `${endpoint}/${editing.id}` : endpoint, { method: editing ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       const result = await response.json();
       if (!response.ok || !result.passToken) throw new Error(result.error || "No pudimos guardar el pase.");
       setGuests(current => editing ? current.map(item => item.id === editing.id ? result : item) : [result, ...current]);
-      setEditing(null); formElement.reset(); setNotice("Pase guardado. Ya puedes compartirlo o copiar su enlace."); router.refresh();
+      setEditing(null); setFormRevision(v=>v+1); formElement.reset(); setNotice("Pase guardado. Ya puedes compartirlo o copiar su enlace."); router.refresh();
     } catch (failure) { setError(failure.message || "Revisa tu conexión."); }
     finally { setBusy(false); }
   }
   async function generate(guest) {
     if (busy) return; setBusy(true); setError("");
     try {
-      const response = await fetch(`${endpoint}/${guest.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ displayName: guest.displayName, allowedSeats: guest.allowedSeats, phone: guest.phone || "", groupName: guest.groupName || "", tableNumber: guest.tableNumber || "", notes: guest.notes || "" }) });
+      const response = await fetch(`${endpoint}/${guest.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ displayName: guest.displayName, allowedSeats: guest.allowedSeats, ...(guest.seatBreakdown?{seatBreakdown:guest.seatBreakdown}:{}), phone: guest.phone || "", groupName: guest.groupName || "", tableNumber: guest.tableNumber || "", notes: guest.notes || "" }) });
       const result = await response.json();
       if (!response.ok || !result.passToken) throw new Error(result.error || "No pudimos generar el enlace.");
       setGuests(current => current.map(item => item.id === guest.id ? result : item));setNotice("Enlace generado.");router.refresh();
@@ -48,7 +51,7 @@ export function PersonalizedPassManager({ eventId, initialGuests, slug = "alejan
     const url = new URL(path(guest.passToken), window.location.origin).href;
     const text = `¡Me encantaría contar contigo en esta fecha tan especial! ✨
 
-${guest.displayName}, aquí tienes tu pase personalizado con ${guest.allowedSeats} ${guest.allowedSeats === 1 ? "lugar reservado" : "lugares reservados"}. Abre la invitación para conocer los detalles y confirmar tu asistencia.`;
+${guest.displayName}, aquí tienes tu pase personalizado con ${guest.allowedSeats} ${guest.allowedSeats === 1 ? "lugar reservado" : "lugares reservados"}. ${passSeatLabel(guest)?"Distribución: "+passSeatLabel(guest)+". ":""}Abre la invitación para conocer los detalles y confirmar tu asistencia.`;
     setShareDraft("");
     setNotice("");
     if (navigator.share) {
@@ -81,9 +84,9 @@ ${guest.displayName}, aquí tienes tu pase personalizado con ${guest.allowedSeat
   }
   return <div className={styles.layout}>
     <section className="dashboard-card"><h2>{editing ? "Editar pase" : "Crear pase personalizado"}</h2><p>Asigna el total de lugares, incluyendo a la persona titular. Puedes crear un pase por persona o familia.</p>
-      <form className="form" key={editing?.id || "new"} onSubmit={save}>
+      <form className="form" key={(editing?.id || "new")+":"+formRevision} onSubmit={save}>
         <label>Nombre que aparecerá en el pase<input name="displayName" minLength={2} maxLength={100} required defaultValue={editing?.displayName || ""} placeholder="Familia López" /></label>
-        <label>{confirmationMode === "whatsapp" ? "Número de invitados por pase, en total" : "Lugares asignados, en total"}<input name="allowedSeats" type="number" min={1} max={20} required defaultValue={editing?.allowedSeats || 1} /></label>
+        <PassSeatFields guest={editing} whatsapp={confirmationMode==="whatsapp"}/>
         <label>Teléfono (opcional)<input name="phone" maxLength={30} defaultValue={editing?.phone || ""} /></label>
         <label>Grupo o familia (opcional)<input name="groupName" maxLength={100} defaultValue={editing?.groupName || ""} /></label>
         <label>Número de mesa (opcional)<input name="tableNumber" type="number" min={1} max={999999} step={1} defaultValue={editing?.tableNumber || ""} placeholder="Sin asignar" /></label>
@@ -98,7 +101,7 @@ ${guest.displayName}, aquí tienes tu pase personalizado con ${guest.allowedSeat
     </section>
     <section className="dashboard-card"><h2>Pases personalizados</h2><p>{confirmationMode === "whatsapp" ? "Cada enlace muestra el nombre y los lugares asignados. La confirmación llega por WhatsApp; puedes registrarla manualmente en el resumen del evento." : "Cada enlace permite confirmar hasta los lugares asignados. Si vuelven a responder, se actualiza la misma confirmación."}</p>
       {!guests.length && <div className="empty-state"><h3>Aún no hay pases</h3><p>Crea el primero con un nombre y sus lugares.</p></div>}
-      <div className={styles.list}>{guests.map(guest => <article key={guest.id}><strong>{guest.displayName}</strong><p>{guest.allowedSeats} {guest.allowedSeats === 1 ? "lugar asignado" : "lugares asignados"}</p>{guest.tableNumber&&<p>Mesa {guest.tableNumber}</p>}<div className={styles.actions}>
+      <div className={styles.list}>{guests.map(guest => <article key={guest.id}><strong>{guest.displayName}</strong><p>{guest.allowedSeats} {guest.allowedSeats === 1 ? "lugar asignado" : "lugares asignados"}</p>{passSeatLabel(guest)&&<p>{passSeatLabel(guest)}</p>}{guest.tableNumber&&<p>Mesa {guest.tableNumber}</p>}<div className={styles.actions}>
         {guest.passToken ? <><button type="button" className="button button--small" onClick={() => copy(guest)}>Copiar enlace</button><a className="button button--outline button--small" href={path(guest.passToken)} target="_blank" rel="noreferrer">Ver pase</a><button type="button" className="button button--outline button--small" onClick={() => share(guest)}>Compartir pase</button></> : <button type="button" className="button button--small" disabled={busy} onClick={() => generate(guest)}>Generar enlace</button>}
         <button type="button" className="button button--outline button--small" disabled={busy} onClick={() => { setEditing(guest);setError(""); }}>Editar</button><button type="button" className="button button--outline button--small" disabled={busy} onClick={() => remove(guest)}>Eliminar</button>
       </div></article>)}</div>

@@ -414,3 +414,29 @@ test('AI passes expose an assigned table only to that pass; empty tables are omi
  // Existing malformed legacy values never reach the public UI.
  const key=`events/test-event/guests/${noTable.id}`;store.set(key,{...store.get(key),tableNumber:'<script>bad</script>'});assert.equal((await readPass(noTable.passToken,{context})).tableNumber,undefined);
 });
+
+test('optional adult/minor allocations keep legacy passes unchanged and survive edits',async()=>{
+ const {context}=fixture();
+ const pass=await createPass(context,{...details,seatBreakdown:{adults:2,children:2}});
+ assert.deepEqual((await readPass(pass.passToken,{context})).seatBreakdown,{adults:2,children:2});
+ const edited=await updatePass(context,pass.id,{...details,displayName:'Familia Pérez'});
+ assert.equal(edited.passToken,pass.passToken);assert.deepEqual(edited.seatBreakdown,{adults:2,children:2});
+ await assert.rejects(updatePass(context,pass.id,{...details,allowedSeats:3}),e=>e.status===400);
+ for(const seatBreakdown of [{adults:1,children:1},{adults:-1,children:5},{adults:2.5,children:1.5},{adults:0,children:4}])await assert.rejects(createPass(context,{...details,seatBreakdown}),e=>e.status===400);
+ await updatePass(context,pass.id,{...details,seatBreakdown:null});
+ assert.equal((await readPass(pass.passToken,{context})).seatBreakdown,undefined);
+});
+test('split confirmations enforce each allocation and preserve totals, token and response identity',async()=>{
+ const {context,store}=fixture();const pass=await createPass(context,{...details,seatBreakdown:{adults:2,children:2}});
+ for(const answer of [{adults:0,children:1,totalPeople:1},{adults:3,children:0,totalPeople:3},{adults:1,children:3,totalPeople:4},{adults:2,children:1,totalPeople:4},{adults:2,totalPeople:2}])await assert.rejects(confirmPass(pass.passToken,{attending:'yes',...answer},{context}),e=>e.status===400);
+ const result=await confirmPass(pass.passToken,{attending:'yes',totalPeople:3,adults:2,children:1},{context});
+ assert.deepEqual(result.response,{attending:'yes',totalPeople:3,adults:2,children:1,message:''});
+ assert.equal(store.get(`events/test-event/rsvps/${result.rsvpId}`).companions,2);
+ await assert.rejects(updatePass(context,pass.id,{...details,seatBreakdown:{adults:1,children:3}}),e=>e.status===400);
+ await confirmPass(pass.passToken,{attending:'no',totalPeople:0,adults:0,children:0},{context});
+ assert.equal((await readPass(pass.passToken,{context})).response.children,0);
+ // A legacy client can still confirm a total; stale age counts must not survive.
+ await confirmPass(pass.passToken,{attending:'yes',totalPeople:2},{context});
+ assert.equal((await readPass(pass.passToken,{context})).response.adults,undefined);
+ assert.equal([...store.keys()].filter(k=>k.includes('/rsvps/')).length,1);
+});

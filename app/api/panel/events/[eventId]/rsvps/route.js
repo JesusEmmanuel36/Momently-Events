@@ -16,7 +16,7 @@ export async function GET(_request, { params }) {
         name: data.name,
         attending: data.attending,
         companions: data.companions,
-        adults: data.adults ?? null, children: data.children ?? null,
+        adults: data.adults ?? null, children: data.children ?? null, ...(data.personalizedPass?{personalizedPass:true,allowedSeats:data.allowedSeats||20}:{}),
         totalPeople: data.totalPeople,
         menuPreference: data.menuPreference,
         allergies: data.allergies,

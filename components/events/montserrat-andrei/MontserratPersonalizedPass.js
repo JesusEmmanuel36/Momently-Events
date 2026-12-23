@@ -1,4 +1,6 @@
 "use client";
+import {PersonalizedPass} from "@/components/events/alejandra-david/passes/PersonalizedPass";
+import {passSeatBreakdown} from "@/lib/event-passes/seat-breakdown";
 import { useEffect, useState } from "react";
 import styles from "./MontserratAndrei.module.css";
 
@@ -23,6 +25,7 @@ export function MontserratPersonalizedPass({ pass, token, wedding }) {
     }catch(cause){setError(cause.message||"Revisa tu conexión e intenta nuevamente.");}
     finally{setBusy(false);}
   }
+  if(passSeatBreakdown(pass))return <PersonalizedPass pass={pass} token={token} slug={wedding.slug}/>;
   return <section className={styles.personalizedSection} id="tu-pase" aria-labelledby="personalized-title">
     <span className="eyebrow">Confirma tu asistencia</span>
     <p className={styles.deadline}>Confirma a más tardar el <strong>{wedding.rsvpDeadline}</strong>.</p>
