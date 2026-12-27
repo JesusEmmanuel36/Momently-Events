@@ -7,7 +7,7 @@ export const almaKarinaTransferencia = {
     enabled: true,
     bank: "BBVA Bancomer",
     holder: "Alma Karina Balderrama Romero",
-    transferNumber: "638180010187157925",
+    transferNumber: "4152 3141 5192 8309",
     transferLabel: "Número de tarjeta",
   },
 };
