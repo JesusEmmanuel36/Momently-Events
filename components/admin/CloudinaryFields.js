@@ -9,6 +9,13 @@ const uploadSettings = cloudinaryUploadSettings;
 
 function uploadToCloudinary(file, signed, resourceType, onProgress) {
   return new Promise((resolve, reject) => {
+    if(signed.provider==='r2'){
+      const xhr=new XMLHttpRequest();xhr.open('PUT',signed.uploadUrl);
+      for(const [key,value] of Object.entries(signed.headers))xhr.setRequestHeader(key,value);
+      xhr.upload.onprogress=event=>{if(event.lengthComputable)onProgress(Math.round(event.loaded/event.total*100));};
+      xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve({url:signed.url,publicId:signed.publicId,resourceType:signed.resourceType}):reject(new Error('No se pudo subir el archivo a Cloudflare. Intenta nuevamente.'));
+      xhr.onerror=()=>reject(new Error('No se pudo conectar con el almacenamiento. Revisa tu conexión.'));xhr.send(file);return;
+    }
     const body = new FormData();
     body.append("file", file);
     body.append("api_key", signed.apiKey);
@@ -38,10 +45,11 @@ export function CloudinaryUploadButton({ eventId, kind = "images", multiple = fa
     if (oversized) return setError(`${oversized.name} supera el tamaño máximo permitido.`);
     setBusy(true); setError(""); setProgress(0);
     try {
-      const response = await fetch("/api/admin/cloudinary/signature", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId: eventId || undefined, kind }) });
+      for (let index = 0; index < files.length; index += 1) {
+      const file=files[index];
+      const response = await fetch("/api/admin/cloudinary/signature", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId: eventId || undefined, kind, fileName:file.name.slice(0,255),contentType:file.type,size:file.size }) });
       const signed = await response.json();
       if (!response.ok) throw new Error(signed.error || "No fue posible autorizar la carga.");
-      for (let index = 0; index < files.length; index += 1) {
         const asset = await uploadToCloudinary(files[index], signed, settings.resourceType, (fileProgress) => setProgress(Math.round(((index + fileProgress / 100) / files.length) * 100)));
         onUploaded({...asset,url:mpegPlaybackUrl(asset.url,files[index],kind)}, files[index]);
       }

@@ -1,3 +1,4 @@
+import {r2OriginalUrl} from '@/lib/media/r2-delivery';
 import { notFound } from "next/navigation";
 import { WeddingRenderer } from "@/components/wedding/WeddingRenderer";
 import { getAdminDb } from "@/lib/firebase/admin";
@@ -12,6 +13,6 @@ async function loadWedding(slug) {
   return toPublicWedding({ id: eventDoc.id, ...eventDoc.data() });
 }
 export async function generateMetadata({ params }) {
-  try { const { slug } = await params; const event = await loadWedding(slug); if (!event) return { title: "Invitación no disponible | Momently Events" }; const seo = event.publicData.seo || {}; const title = seo.title || `${event.publicData.couple.partner1} & ${event.publicData.couple.partner2} | Nuestra boda`; return { title, description: seo.description || "Acompáñanos a celebrar nuestra boda.", openGraph: { title, description: seo.description, images: seo.ogImageUrl ? [seo.ogImageUrl] : [] }, twitter: { card: "summary_large_image", title, description: seo.description, images: seo.ogImageUrl ? [seo.ogImageUrl] : [] } }; } catch { return { title: "Momently Events" }; }
+  try { const { slug } = await params; const event = await loadWedding(slug); if (!event) return { title: "Invitación no disponible | Momently Events" }; const seo = event.publicData.seo || {}; const title = seo.title || `${event.publicData.couple.partner1} & ${event.publicData.couple.partner2} | Nuestra boda`; return { title, description: seo.description || "Acompáñanos a celebrar nuestra boda.", openGraph: { title, description: seo.description, images: seo.ogImageUrl ? [r2OriginalUrl(seo.ogImageUrl)] : [] }, twitter: { card: "summary_large_image", title, description: seo.description, images: seo.ogImageUrl ? [r2OriginalUrl(seo.ogImageUrl)] : [] } }; } catch { return { title: "Momently Events" }; }
 }
 export default async function WeddingPage({ params }) { const { slug } = await params; let event; try { event = await loadWedding(slug); } catch { event = null; } if (!event) notFound(); return <WeddingRenderer event={event} />; }

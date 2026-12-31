@@ -1,3 +1,4 @@
+import {r2Configured,signR2Upload,uploadContentType} from '@/lib/media/r2';
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/session";
@@ -9,6 +10,7 @@ export const runtime = "nodejs";
 const inputSchema = z.object({
   eventId: z.string().trim().regex(/^[a-zA-Z0-9_-]{1,128}$/).optional(),
   kind: z.enum(["images", "audio", "video"]),
+  fileName:z.string().max(255).optional(),contentType:z.string().max(100).optional(),size:z.number().int().positive().optional(),
 });
 
 export async function POST(request) {
@@ -17,6 +19,7 @@ export async function POST(request) {
     const admin = await requireAdmin();
     const parsed = inputSchema.safeParse(await request.json());
     if (!parsed.success) throw new ValidationError("Solicitud de carga inválida.");
+    if(r2Configured()&&parsed.data.fileName&&uploadContentType(parsed.data.fileName,parsed.data.kind,parsed.data.contentType))return Response.json(await signR2Upload(parsed.data));
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
     const apiKey = process.env.CLOUDINARY_API_KEY;
     const apiSecret = process.env.CLOUDINARY_API_SECRET;

@@ -1,0 +1,12 @@
+import {createRequire} from 'node:module';
+import {decryptMediaManifest} from '../../lib/media/r2-manifest-crypto.js';
+import {readFile,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const root=fileURLToPath(new URL('../../',import.meta.url));createRequire(import.meta.url)('@next/env').loadEnvConfig(root);
+const manifest=decryptMediaManifest(JSON.parse(await readFile(path.join(root,'lib/media/generated/r2-map.json'),'utf8')),process.env.R2_SECRET_ACCESS_KEY);
+const references=JSON.parse(await readFile(path.join(root,'.media-migration/inventory/references.json'),'utf8')).filter(r=>r.references.some(v=>v.startsWith('event:')));
+const mapped=src=>manifest.entries[src]||(src.includes('/video/upload/f_mp3/')&&manifest.entries[src.replace('/video/upload/f_mp3/','/video/upload/')]?.format==='mp3');
+const unresolved=references.filter(r=>!mapped(r.url));
+const result={createdAt:new Date().toISOString(),verifiedOriginals:Object.keys(manifest.entries).length,eventReferences:references.length,mapped:references.length-unresolved.length,unresolved:unresolved.length,unresolvedSources:unresolved.map(r=>r.url),note:'Coverage of the last inventory only. Verify network traffic after deployment; legacy clients, MPEG conversion and fallbacks may still use Cloudinary.'};
+await writeFile(path.join(root,'.media-migration/delivery-audit.json'),JSON.stringify(result,null,2),{mode:0o600});console.log(JSON.stringify({...result,unresolvedSources:undefined},null,2));

@@ -11,6 +11,6 @@ export async function GET(request, { params }) {
     const photoEvent = aiPhotoConfig({...event,id:eventId}) || [palomaCarlosPhotos, isabelaPhotos, abigailPhotos, claudiaPorfirioPhotos, angelaKarolPhotos, andreyLeiraPhotos, kristellRicardoPhotos, luisErikaPhotos, lizEduardoPhotos, carlosDulcePhotos].find(config => config.slug === event.slug);
     if (!photoEvent) throw new NotFoundError();
     const result = await listGuestPhotos(new URL(request.url).searchParams.get("cursor") || "", { event: photoEvent });
-    return Response.json({ ...result, photos: result.photos.map(photo => ({ ...photo, download: photo.url.replace("/image/upload/", "/image/upload/fl_attachment/") })) }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ ...result, photos: result.photos.map(photo => ({ ...photo, download: photo.download || photo.url.replace("/image/upload/", "/image/upload/fl_attachment/") })) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return apiError(error); }
 }

@@ -1,11 +1,14 @@
+const cloudinaryOff=process.env.CLOUDINARY_DISABLED!=='false'&&Boolean(process.env.R2_PUBLIC_BASE_URL)||process.env.CLOUDINARY_DISABLED==='true';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  serverExternalPackages: ['@sparticuz/chromium', 'playwright-core'],
-  outputFileTracingIncludes: {'/api/admin/ai/screenshot': ['./node_modules/@sparticuz/chromium/bin/**/*','./public/fonts/*.ttf','./public/ai/invitation-runtime.js']},
+  env: {NEXT_PUBLIC_CLOUDINARY_DISABLED: String(cloudinaryOff), NEXT_PUBLIC_R2_DELIVERY: process.env.NEXT_PUBLIC_R2_DELIVERY || (process.env.R2_PUBLIC_BASE_URL ? 'on' : 'off'), NEXT_PUBLIC_R2_PUBLIC_BASE_URL: process.env.R2_PUBLIC_BASE_URL || 'https://media.momentlymedia.com'},
+  serverExternalPackages: ['@sparticuz/chromium', 'playwright-core','ffmpeg-static'],
+  outputFileTracingIncludes: {'/api/admin/media/complete':['./node_modules/ffmpeg-static/ffmpeg'],'/api/ai/v2/uploads/complete':['./node_modules/ffmpeg-static/ffmpeg'],'/api/admin/ai/screenshot': ['./node_modules/@sparticuz/chromium/bin/**/*','./public/fonts/*.ttf','./public/ai/invitation-runtime.js']},
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
-      { protocol: "https", hostname: "res.cloudinary.com" },
+      ...(!cloudinaryOff?[{ protocol: "https", hostname: "res.cloudinary.com" }]:[]),
+      {protocol:"https",hostname:"media.momentlymedia.com"},
       { protocol: "https", hostname: "firebasestorage.googleapis.com" },
       { protocol: "https", hostname: "storage.googleapis.com" },
     ],
