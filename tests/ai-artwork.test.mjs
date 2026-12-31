@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import sharp from 'sharp';
 import {artworkInputSchema,artworkPrompt} from '../lib/ai/artwork-prompts.js';import {generateArtwork} from '../lib/ai/artwork-provider.js';import {coverDocument} from '../lib/ai/cover-code.js';
-const env={OPENAI_API_KEY:'mock-not-real',CLOUDINARY_CLOUD_NAME:'test',CLOUDINARY_API_KEY:'mock',CLOUDINARY_API_SECRET:'mock'};
+const env={OPENAI_API_KEY:'mock-not-real',CLOUDINARY_DISABLED:'false',CLOUDINARY_CLOUD_NAME:'test',CLOUDINARY_API_KEY:'mock',CLOUDINARY_API_SECRET:'mock'};
 const style='Verde olivo y beige con rosas marfil';
 test('compatibilidad de portada y validación de abierto y URLs',()=>{assert.equal(artworkInputSchema.parse({prompt:style}).kind,'cover');assert.equal(artworkInputSchema.safeParse({prompt:style,kind:'envelope-open'}).success,false);assert.equal(artworkInputSchema.safeParse({prompt:style,referenceUrl:'http://localhost/secret'}).success,false)});
 test('prompts comparten la misma descripción; abierto edita cerrado y floral tiene transparencia',()=>{for(const k of ['cover','envelope-closed','envelope-open','floral'])assert.ok(artworkPrompt(k,style).includes(style));assert.ok(artworkPrompt('envelope-open',style,true).includes('CLOSED envelope'));assert.ok(artworkPrompt('floral',style).includes('transparent alpha'));assert.ok(artworkPrompt('envelope-closed',style).includes('ONE photorealistic CLOSED'))});

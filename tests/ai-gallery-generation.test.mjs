@@ -21,7 +21,7 @@ test('Gallery prompt follows the subject rather than forcing cover negative spac
 });
 test('Gallery generation accepts opaque images, uploads WebP and preserves API usage without paid calls',async()=>{
  const bytes=await sharp({create:{width:16,height:16,channels:3,background:'#eee'}}).png().toBuffer();let calls=0;
- const result=await generateArtwork({kind:'gallery',prompt:'Montañas verdes y cielo azul'},'test-admin',{env:{OPENAI_API_KEY:'mock',CLOUDINARY_CLOUD_NAME:'test',CLOUDINARY_API_KEY:'mock',CLOUDINARY_API_SECRET:'mock'},fetcher:async(endpoint,args)=>{
+ const result=await generateArtwork({kind:'gallery',prompt:'Montañas verdes y cielo azul'},'test-admin',{env:{OPENAI_API_KEY:'mock',CLOUDINARY_DISABLED:'false',CLOUDINARY_CLOUD_NAME:'test',CLOUDINARY_API_KEY:'mock',CLOUDINARY_API_SECRET:'mock'},fetcher:async(endpoint,args)=>{
  calls++;
  if(endpoint==='https://api.openai.com/v1/images/generations'){
  const body=JSON.parse(args.body);assert.equal(body.size,'1024x1024');assert.equal(body.background,'opaque');assert.equal(body.n,1);

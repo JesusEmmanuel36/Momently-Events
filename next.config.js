@@ -1,4 +1,4 @@
-const cloudinaryOff=process.env.CLOUDINARY_DISABLED!=='false'&&Boolean(process.env.R2_PUBLIC_BASE_URL)||process.env.CLOUDINARY_DISABLED==='true';
+const cloudinaryOff=process.env.CLOUDINARY_DISABLED!=='false';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   env: {NEXT_PUBLIC_CLOUDINARY_DISABLED: String(cloudinaryOff), NEXT_PUBLIC_R2_DELIVERY: process.env.NEXT_PUBLIC_R2_DELIVERY || (process.env.R2_PUBLIC_BASE_URL ? 'on' : 'off'), NEXT_PUBLIC_R2_PUBLIC_BASE_URL: process.env.R2_PUBLIC_BASE_URL || 'https://media.momentlymedia.com'},

@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import {luisErikaPhotos as event,guestPhotosAreOpen,kristellRicardoPhotos} from '../lib/event-photos/config.js';
 import {processGuestPhoto} from '../lib/event-photos/server.js';
 import {listGuestPhotos} from '../lib/event-photos/gallery.js';
-const env={CLOUDINARY_CLOUD_NAME:'test-cloud',CLOUDINARY_API_KEY:'test-key',CLOUDINARY_API_SECRET:'test-secret'};
+const env={CLOUDINARY_DISABLED:'false',CLOUDINARY_CLOUD_NAME:'test-cloud',CLOUDINARY_API_KEY:'test-key',CLOUDINARY_API_SECRET:'test-secret'};
 test('Luis and Erika upload opens at midnight in Oaxaca, with isolated storage',async()=>{
  const opens=Date.parse('2027-06-27T06:00:00Z');assert.equal(Date.parse(event.opensAt),opens);
  assert.equal(guestPhotosAreOpen(opens-1,event),false);assert.equal(guestPhotosAreOpen(opens,event),true);

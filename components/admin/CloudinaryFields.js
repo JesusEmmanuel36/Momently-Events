@@ -2,6 +2,7 @@
 import Image from "@/components/media/OptimizedImage";
 
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, Upload } from "lucide-react";
+import {cloudinaryNetworkDisabled} from '@/lib/media/source';
 import { useRef, useState } from "react";
 import {cloudinaryUploadSettings,mpegPlaybackUrl} from "@/lib/cloudinary/media-upload";
 
@@ -16,6 +17,7 @@ function uploadToCloudinary(file, signed, resourceType, onProgress) {
       xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve({url:signed.url,publicId:signed.publicId,resourceType:signed.resourceType}):reject(new Error('No se pudo subir el archivo a Cloudflare. Intenta nuevamente.'));
       xhr.onerror=()=>reject(new Error('No se pudo conectar con el almacenamiento. Revisa tu conexión.'));xhr.send(file);return;
     }
+    if(cloudinaryNetworkDisabled())return reject(new Error('Cloudinary está desactivado. Actualiza el creador y revisa R2.'));
     const body = new FormData();
     body.append("file", file);
     body.append("api_key", signed.apiKey);
@@ -37,7 +39,7 @@ function uploadToCloudinary(file, signed, resourceType, onProgress) {
 }
 
 export function CloudinaryUploadButton({ eventId, kind = "images", multiple = false, label = "Subir archivo", onUploaded, compact = false }) {
-  const inputRef = useRef(null); const [busy, setBusy] = useState(false); const [progress, setProgress] = useState(0); const [error, setError] = useState("");
+  const inputRef = useRef(null); const [busy, setBusy] = useState(false); const [progress, setProgress] = useState(0); const [processing,setProcessing]=useState(false); const [error, setError] = useState("");
   const select = async (event) => {
     const files = [...(event.target.files || [])]; event.target.value = "";
     if (!files.length) return;
@@ -50,15 +52,16 @@ export function CloudinaryUploadButton({ eventId, kind = "images", multiple = fa
       const response = await fetch("/api/admin/cloudinary/signature", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId: eventId || undefined, kind, fileName:file.name.slice(0,255),contentType:file.type,size:file.size }) });
       const signed = await response.json();
       if (!response.ok) throw new Error(signed.error || "No fue posible autorizar la carga.");
-        const asset = await uploadToCloudinary(files[index], signed, settings.resourceType, (fileProgress) => setProgress(Math.round(((index + fileProgress / 100) / files.length) * 100)));
+        let asset = await uploadToCloudinary(files[index], signed, settings.resourceType, (fileProgress) => setProgress(Math.round(((index + fileProgress / 100) / files.length) * 100)));
+        if(signed.requiresConversion){setProcessing(true);const response=await fetch('/api/admin/media/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:signed.conversionTicket})});const result=await response.json();if(!response.ok)throw new Error(result.error||'No se pudo convertir el archivo.');asset=result;setProcessing(false);}
         onUploaded({...asset,url:mpegPlaybackUrl(asset.url,files[index],kind)}, files[index]);
       }
       setProgress(100);
-    } catch (cause) { setError(cause.message); } finally { setBusy(false); }
+    } catch (cause) { setError(cause.message); } finally { setBusy(false);setProcessing(false); }
   };
   return <div className={`cloud-upload ${compact ? "cloud-upload--compact" : ""}`}>
     <input ref={inputRef} className="cloud-upload__input" type="file" accept={uploadSettings[kind].accept} multiple={multiple} onChange={select} />
-    <button type="button" className="cloud-upload__button" onClick={() => inputRef.current?.click()} disabled={busy}><Upload size={15} /> {busy ? `Subiendo ${progress}%` : label}</button>
+    <button type="button" className="cloud-upload__button" onClick={() => inputRef.current?.click()} disabled={busy}><Upload size={15} /> {busy ? (processing?"Convirtiendo archivo…":`Subiendo ${progress}%`) : label}</button>
     {busy && <div className="upload-progress"><span style={{ width: `${progress}%` }} /></div>}
     {error && <small className="cloud-upload__error">{error}</small>}
   </div>;

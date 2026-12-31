@@ -1,3 +1,5 @@
+// Mocked old assets exercise video-job accounting without real provider calls.
+process.env.CLOUDINARY_DISABLED='false';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {artworkPrompt} from '../lib/ai/artwork-prompts.js';
 import {Timestamp} from 'firebase-admin/firestore';

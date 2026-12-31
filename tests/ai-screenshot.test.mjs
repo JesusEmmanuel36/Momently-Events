@@ -1,3 +1,5 @@
+// Exercise the explicit legacy compatibility mode with mocked resources.
+process.env.CLOUDINARY_DISABLED='false';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {screenshotRequestAllowed,screenshotInputSchema,screenshotDocument,SCREENSHOT_ORIGIN,SCREENSHOT_WIDTH,captureInvitation} from '../lib/ai/invitation-screenshot.js';
 const cover={summary:'test',html:'<main><section><h1>Invitación</h1></section><section data-reveal>Última sección</section></main>',css:'section{min-height:844px;color:#123}',warnings:[]};

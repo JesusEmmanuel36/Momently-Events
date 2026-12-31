@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { guestPhotos, guestPhotosAreOpen, alejandraDavidPhotos, zoeValentinaPhotos, isabelaPhotos, lizIvannaPhotos } from "../lib/event-photos/config.js";
 import { enforcePhotoRateLimit, processGuestPhoto, uploadPhotoToCloudinary, validatePhotoFile } from "../lib/event-photos/server.js";
 
-const env = { CLOUDINARY_CLOUD_NAME: "test-cloud", CLOUDINARY_API_KEY: "test-key", CLOUDINARY_API_SECRET: "test-secret" };
+const env = { CLOUDINARY_DISABLED:'false',CLOUDINARY_CLOUD_NAME: "test-cloud", CLOUDINARY_API_KEY: "test-key", CLOUDINARY_API_SECRET: "test-secret" };
 const picture = () => sharp({ create: { width: 3200, height: 1600, channels: 3, background: "#657044" } }).png().toBuffer();
 function request(file, { origin = "https://example.com", id = randomUUID(), headers = {} } = {}) {
   const form = new FormData(); form.set("file", file, "foto.png"); form.set("uploadId", id);

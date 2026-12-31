@@ -1,3 +1,4 @@
+import {assertCloudinaryAllowed,cloudinaryDisabled} from '@/lib/media/provider-policy';
 import {r2Configured,signR2Upload,uploadContentType} from '@/lib/media/r2';
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -19,7 +20,8 @@ export async function POST(request) {
     const admin = await requireAdmin();
     const parsed = inputSchema.safeParse(await request.json());
     if (!parsed.success) throw new ValidationError("Solicitud de carga inválida.");
-    if(r2Configured()&&parsed.data.fileName&&uploadContentType(parsed.data.fileName,parsed.data.kind,parsed.data.contentType))return Response.json(await signR2Upload(parsed.data));
+    if(r2Configured()&&parsed.data.fileName)return Response.json(await signR2Upload(parsed.data,{actorUid:admin.uid}));
+    assertCloudinaryAllowed();
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
     const apiKey = process.env.CLOUDINARY_API_KEY;
     const apiSecret = process.env.CLOUDINARY_API_SECRET;

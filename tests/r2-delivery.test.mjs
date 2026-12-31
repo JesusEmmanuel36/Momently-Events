@@ -29,8 +29,8 @@ test('verified map has all originals; unknown URLs and rollback preserve the sto
  assert.ok(Object.keys(migratedMedia).length>=6812);
  const [source,item]=Object.entries(migratedMedia)[0];assert.equal(migratedSource(source),item);
  assert.equal(await resolveR2Delivery(source,null,{env:{}}),'https://media.momentlymedia.com/'+item.key);
- assert.equal(await resolveR2Delivery(source,null,{env:{R2_DELIVERY:'off'}}),source);
- assert.equal(await resolveR2Delivery(cloud,null,{env:{}}),cloud);
+ assert.equal(await resolveR2Delivery(source,null,{env:{R2_DELIVERY:'off',CLOUDINARY_DISABLED:'false'}}),source);
+ assert.equal(await resolveR2Delivery(cloud,null,{env:{CLOUDINARY_DISABLED:'false'}}),cloud);
 });
 
 test('authored srcsets and SVG image links use R2 delivery while fallback sources remain original',()=>{
